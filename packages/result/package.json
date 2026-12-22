@@ -7,8 +7,20 @@
     "email": "antoinerobertson92@gmail.com"
   },
   "homepage": "https://github.com/ZeroUltimax/zu-kit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZeroUltimax/zu-kit.git",
+    "directory": "packages/result"
+  },
   "license": "UNLICENSED",
   "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
       "import": "./dist/esm/index.js",

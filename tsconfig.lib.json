@@ -1,8 +1,6 @@
 {
   "compilerOptions": {
-    "sourceMap": true,
     "declaration": true,
-    "declarationMap": true,
     "module": "nodenext",
     "moduleDetection": "force",
     "moduleResolution": "nodenext",
@@ -24,9 +22,5 @@
     "skipLibCheck": true
   },
   // Exclude tests from compilation
-  "exclude": [
-    "**/tests",
-    "**/*.test.ts",
-    "**/*.spec.ts"
-  ]
+  "exclude": ["**/tests", "**/*.test.ts", "**/*.spec.ts"]
 }
