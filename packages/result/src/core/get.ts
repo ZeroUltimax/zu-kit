@@ -10,12 +10,12 @@ export function getFail<F>(f: Failure<F>): F {
 }
 
 export function getChecked<S>(r: Result<S, unknown>): S {
-  if (isFail(r)) throw new TypeError("r is ResultFail, expected ResultSucc");
+  if (isFail(r)) throw new TypeError("r is Failure, expected Success");
   return get(r);
 }
 
 export function getFailChecked<F>(r: Result<unknown, F>): F {
-  if (isSucc(r)) throw new TypeError("r is ResultSucc, expected ResultFail");
+  if (isSucc(r)) throw new TypeError("r is Success, expected Failure");
   return getFail(r);
 }
 
