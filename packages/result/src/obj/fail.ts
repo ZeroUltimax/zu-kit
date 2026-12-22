@@ -1,9 +1,9 @@
 import { IterNever } from "../core/transmute/iter.ts";
 import type { Failure } from "../type.ts";
-import type { IRes } from "./interface.ts";
 import type { Succ } from "./succ.ts";
+import type { Res } from "./type.ts";
 
-export class Fail<F> implements IRes<never, F>, Failure<F> {
+export class Fail<F> implements Failure<F> {
   public readonly f: F;
 
   constructor(fail: F) {
@@ -36,6 +36,7 @@ export class Fail<F> implements IRes<never, F>, Failure<F> {
   }
 
   // Maps
+  // `mapOr` and `mapElse` need the same type parameters as in Succ, otherwise they can't be called on a Res
   public map(_: unknown): this {
     return this;
   }
@@ -53,13 +54,13 @@ export class Fail<F> implements IRes<never, F>, Failure<F> {
   public and(_: unknown): this {
     return this;
   }
-  public or<B extends IRes<unknown, unknown>>(b: B): B {
+  public or<B extends Res<unknown, unknown>>(b: B): B {
     return b;
   }
   public andThen(_: unknown): this {
     return this;
   }
-  public orElse<B extends IRes<unknown, unknown>>(b: (f: F) => B): B {
+  public orElse<B extends Res<unknown, unknown>>(b: (f: F) => B): B {
     return b(this.f);
   }
 

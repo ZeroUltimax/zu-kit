@@ -1,6 +1,5 @@
 export type { Failure, Result, Success } from "../type.ts";
 export { Fail } from "./fail.ts";
-export type { IRes } from "./interface.ts";
 export {
   all,
   fail,
@@ -10,3 +9,4 @@ export {
   succ,
 } from "./res.ts";
 export { Succ } from "./succ.ts";
+export type { Res } from "./type.ts";

@@ -1,11 +1,55 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { all, Fail, fail, fromResult, type IRes, type Result, resultify, resulting, Succ, succ } from "zu-res/obj";
+import { getOr } from "zu-res";
+import { all, Fail, fail, fromResult, type Res, type Result, resultify, resulting, Succ, succ } from "zu-res/obj";
 
 const res = <S, F>(s: S, f: F | null): Result<S, F> => (f != null ? fail(f) : succ(s));
 
 describe("Obj Utilities", () => {
+  describe("Res", () => {
+    const r = fromResult(res<number, string>(1, null));
+
+    // This is more a type test than a runtime test, it ensures that `Res` is actually compatible with the actual Succ and Fail methods.
+    it("Has compatible callable methods without narrowing", () => {
+      r.getChecked() satisfies number;
+      r.getOr(null) satisfies number | null;
+      r.getElse((f) => f.length) satisfies number;
+
+      r.map((s) => `${s}`) satisfies Res<string, string>;
+      r.mapFail((f) => f.length) satisfies Res<number, number>;
+      r.mapOr((s) => s + 1, null) satisfies number | null;
+      r.mapElse(
+        (s) => s + 1,
+        (f) => f.length,
+      ) satisfies number;
+
+      r.and(r) satisfies Res<number, string>;
+      r.or(r) satisfies Res<number, string>;
+      r.andThen((s) => new Succ(s + 1)) satisfies Res<number, string>;
+      r.orElse((f) => new Fail(f.length)) satisfies Res<number, number>;
+
+      r.awaited() satisfies Promise<Res<number, string>>;
+      r.throwing() satisfies number;
+      r.throwingAsync() satisfies Promise<number>;
+      [...r] satisfies number[];
+    });
+
+    it("Narrows in both branches", () => {
+      const actual = r.isSucc() ? r.get() : r.getFail();
+
+      assert.equal(actual, 1);
+    });
+
+    it("Can be passed to core functions", () => {
+      r satisfies Result<number, string>;
+
+      const actual = getOr(r, null) satisfies number | null;
+
+      assert.equal(actual, 1);
+    });
+  });
+
   describe("Factory", () => {
     describe("Hard Results", () => {
       it("Creates a success", () => {
@@ -50,7 +94,7 @@ describe("Obj Utilities", () => {
       });
     });
     describe("array", () => {
-      it("Collates an array of succceses into a success", () => {
+      it("Collates an array of successes into a success", () => {
         const _0 = new Succ<0>(0);
         const _1 = new Succ<1>(1);
         const _2 = new Succ<2>(2);
@@ -88,25 +132,25 @@ describe("Obj Utilities", () => {
       }
       it("Wraps the return value in success", () => {
         const expected = new Succ(3);
-        const actual = resulting(() => add(1, 2)) satisfies IRes<3, unknown>;
+        const actual = resulting(() => add(1, 2)) satisfies Res<3, unknown>;
         assert.deepStrictEqual(actual, expected);
       });
 
       it("Wraps the thrown error in failure", () => {
         const expected = new Fail(20);
-        const actual = resulting(() => throwMultiply(4, 5)) satisfies IRes<6, unknown>;
+        const actual = resulting(() => throwMultiply(4, 5)) satisfies Res<6, unknown>;
         assert.deepStrictEqual(actual, expected);
       });
 
-      it("tryifies a successful function", () => {
-        const tryAdd = resultify(add) satisfies (a: 1, b: 2) => IRes<3, unknown>;
+      it("resultifies a successful function", () => {
+        const tryAdd = resultify(add) satisfies (a: 1, b: 2) => Res<3, unknown>;
         const expected = new Succ(3);
         const actual = tryAdd(1, 2);
         assert.deepStrictEqual(actual, expected);
       });
 
-      it("tryifies a throwing function", () => {
-        const tryThrowMultiply = resultify(throwMultiply) satisfies (a: 4, b: 5) => IRes<6, unknown>;
+      it("resultifies a throwing function", () => {
+        const tryThrowMultiply = resultify(throwMultiply) satisfies (a: 4, b: 5) => Res<6, unknown>;
         const expected = new Fail(20);
         const actual = tryThrowMultiply(4, 5);
         assert.deepStrictEqual(actual, expected);

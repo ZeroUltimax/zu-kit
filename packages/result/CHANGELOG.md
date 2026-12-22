@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Running tests is now part of the `prepack` script to ensure tests are always run before publishing.
 - Compiled code now targets ES2022 instead of the latest syntax.
 - The package only ships compiled code and types, without tests, sources or source maps.
+- `IRes` interface replaced by the `Res` type, a union of `Succ` and `Fail`.
+    - `Res` works with function taking a `Result`, Core and Functional Style.
+    - `isSucc` and `isFail` now narrow the `else` branch.
 - `trying` and `tryify` renamed to `resulting` and `resultify` for clarity.
 
 ### Removed

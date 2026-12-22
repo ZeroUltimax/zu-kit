@@ -33,27 +33,27 @@ failureA.map(addOne).andThen(inverse).orElse(allCaps); // Fail("ERROR A")
 
 The methods available on `Succ` and `Fail` instances correspond to core API functions, so we won't go into details here. For the full API reference, see [the core API docs](api-core.md).
 
-## Object Oriented Concepts
+## Object-Oriented Concepts
 
-Object-oriented style uses different concepts from Core and Functional style. It relies on classes and interfaces to provide a more traditional object-oriented programming experience.
+Object-oriented style uses different concepts from Core and Functional style. It relies on classes to provide a more traditional object-oriented programming experience.
 
-### The IRes interface
+### The Res type
 
-The secret sauce that makes Object-oriented style work is the `IRes` interface, which both `Succ` and `Fail` implement. This interface defines all the methods that can be called on result objects, allowing you to chain operations seamlessly.
+The `Res<S, F>` type is the object-oriented counterpart of `Result<S, F>`: it's either a `Succ<S>` or a `Fail<F>`. The secret sauce is that both classes share the same chaining operations, so you can treat them uniformly, without knowing which specific instance you have.
 
-You should use it as the return type of functions that return either a success or a failure, as it simplifies the returned type signature. (This was not the case in the core-style API.)
+Use it as the return type of functions that return either a success or a failure.
 
 ```typescript
-import { Fail, type IRes, Succ } from "zu-res/obj";
+import { Fail, type Res, Succ } from "zu-res/obj";
 
-function divide(a: number, b: number): IRes<number, string> {
+function divide(a: number, b: number): Res<number, string> {
   if (b === 0) {
     return new Fail("Division by zero");
   }
   return new Succ(a / b);
 }
 
-function sqrt(value: number): IRes<number, string> {
+function sqrt(value: number): Res<number, string> {
   if (value < 0) {
     return new Fail("Square root of negative number");
   }
@@ -62,12 +62,12 @@ function sqrt(value: number): IRes<number, string> {
 
 divide(64, 4).andThen(sqrt); // Succ(4)
 divide(64, 0).andThen(sqrt); // Fail("Division by zero")
-divide(0, 99).andThen(sqrt); // Fail("Square root of negative number")
+divide(-1, 1).andThen(sqrt); // Fail("Square root of negative number")
 ```
 
 ### The classes
 
-Surprisingly, there is no single Result class. Instead, there are two separate classes: `Succ` for successful results and `Fail` for failures. Both classes implement the `IRes` interface, which defines the methods available on result objects.
+Surprisingly, there is no single Result class. Instead, there are two separate classes: `Succ` for successful results and `Fail` for failures. The only methods they don't share are `.get()`, which only exists on `Succ`, and `.getFail()`, which only exists on `Fail`.
 
 Moreover, both classes also implement the `Result` type from the core API, so you can use them as arguments to the core and functional API functions as well, though this will result in losing the chaining capabilities of Object-oriented style.
 
@@ -92,49 +92,49 @@ success42.map(addOne); // Known to be Succ<number>
 failureA.map(addOne); // Known to be Fail<string>
 ```
 
-# API Overview
+## API Overview
 
 Here's a quick overview of the available methods on `Succ` and `Fail` instances. For more details on the parameters and return types, refer to the [core API documentation](api-core.md).
 
 If a section contains new details specific to Object-oriented style, they will be annotated with this icon: 💡
 
-## Creating Results
+### Creating Results
 
 Creating results can be done in a few ways:
 
 - Using the factory functions, `succ` and `fail`.
 - 💡 Simply `new`ing up an instance of `Succ` or `Fail`.
-- 💡 By converting a core result to a class using the `fromResult<S, F>(r: Result<S, F>): IRes<S, F>` function.
+- 💡 By converting a core result to a class using the `fromResult<S, F>(r: Result<S, F>): Res<S, F>` function.
 
-## Checking Result Types
+### Checking Result Types
 
 You can quickly narrow down the result's type to either `Succ` or `Fail` by using the `.isSucc()` and `.isFail()` methods.
 
-## Accessing Values from Results
+### Accessing Values from Results
 
 Accessing the value inside the result is done differently based on if you know the result's exact type or not.
 
-### Extracting Values from Known Results
+#### Extracting Values from Known Results
 
 💡 Only the `Succ` class has the `.get(): S` method, which extracts the success value.
 
 💡 Only the `Fail` class has the `.getFail(): F` method, which extracts the failure value.
 
-### Extracting Values from Unknown Results
+#### Extracting Values from Unknown Results
 
-To safely extract values from an undetermined result type (i.e., an `IRes`), you use either:
+To safely extract values from an undetermined result type (i.e., a `Res`), you use either:
 
 - `.getChecked()`
 - `.getFailChecked()`
 
-### Providing Default Values
+#### Providing Default Values
 
 To get the value or a default value for both success and failure, use:
 
 - `.getOr()`
 - `.getElse()`
 
-## Transforming Result Values
+### Transforming Result Values
 
 To transform the value of the result, you can use any of the following methods:
 
@@ -143,7 +143,7 @@ To transform the value of the result, you can use any of the following methods:
 - `.mapOr()`
 - `.mapElse()`
 
-## Composing and Chaining Result Operations
+### Composing and Chaining Result Operations
 
 To compose results or chain operations, you can use:
 
@@ -152,23 +152,23 @@ To compose results or chain operations, you can use:
 - `.andThen()`
 - `.orElse()`
 
-## Integrations
+### Integrations
 
 There are utilities to help with common patterns. The way to use them depends on if you start from a non-Result value or from existing Result instances.
 
-### Non result starting points
+#### Non result starting points
 
-- 💡 `fromResult<S, F>(r: Result<S, F>): IRes<S, F>` (already mentioned earlier) transforms a core-style result into an object result.
+- 💡 `fromResult<S, F>(r: Result<S, F>): Res<S, F>` (already mentioned earlier) transforms a core-style result into an object result.
 - `all()` converts an array of `Result`s (core or object, doesn't matter) into a single Result containing an array of success values or the first failure.
 - `resulting()` and `resultify()` wrap functions to capture returns into a `Succ` and exceptions into a `Fail`.
 
-### Result starting points
+#### Result starting points
 
 - 💡 The iterator protocol is baked into the class. Just use it directly in a for...of loop.
-- `.awaited()` will await a contained `Promise` and return a Promise of an `IRes` with the resolved value. It doesn't catch anything: if the promise rejects, you get a rejection, not a `Fail`.
+- `.awaited()` will await a contained `Promise` and return a Promise of a `Res` with the resolved value. It doesn't catch anything: if the promise rejects, you get a rejection, not a `Fail`.
 - `.throwing()` and `.throwingAsync()` will return the success value or throw the failure value as an exception.
 
-### 💡 Iterator Protocol
+#### 💡 Iterator Protocol
 
 Since `Succ` and `Fail` are classes, they can naturally implement the iterator protocol without the need for an `iter()` function; though, the behavior is similar to using the core API's iter.
 

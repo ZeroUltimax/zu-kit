@@ -1,9 +1,9 @@
 import { IterOnce } from "../core/transmute/iter.ts";
 import type { Success } from "../type.ts";
 import type { Fail } from "./fail.ts";
-import type { IRes } from "./interface.ts";
+import type { Res } from "./type.ts";
 
-export class Succ<S> implements IRes<S, never>, Success<S> {
+export class Succ<S> implements Success<S> {
   public readonly s: S;
 
   constructor(succ: S) {
@@ -36,27 +36,28 @@ export class Succ<S> implements IRes<S, never>, Success<S> {
   }
 
   // Maps
+  // `mapOr` and `mapElse` need the same type parameters as in Fail, otherwise they can't be called on a Res
   public map<T>(proj: (s: S) => T): Succ<T> {
     return new Succ(proj(this.s));
   }
   public mapFail(_: unknown): this {
     return this;
   }
-  public mapOr<T>(proj: (s: S) => T, _: unknown): T {
+  public mapOr<T, U>(proj: (s: S) => T, _def: U): T {
     return proj(this.s);
   }
-  public mapElse<T>(proj: (s: S) => T, _: unknown): T {
+  public mapElse<T, G>(proj: (s: S) => T, _projFail: (f: never) => G): T {
     return proj(this.s);
   }
 
   // Combiners
-  public and<B extends IRes<unknown, unknown>>(b: B): B {
+  public and<B extends Res<unknown, unknown>>(b: B): B {
     return b;
   }
   public or(_: unknown): this {
     return this;
   }
-  public andThen<B extends IRes<unknown, unknown>>(b: (s: S) => B): B {
+  public andThen<B extends Res<unknown, unknown>>(b: (s: S) => B): B {
     return b(this.s);
   }
 

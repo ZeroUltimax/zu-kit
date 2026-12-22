@@ -3,8 +3,8 @@ import { isFail } from "../core/guard.ts";
 import { all as _all, type All } from "../core/transmute/array.ts";
 import type { Failure, Result, Success } from "../type.ts";
 import { Fail } from "./fail.ts";
-import type { IRes } from "./interface.ts";
 import { Succ } from "./succ.ts";
+import type { Res } from "./type.ts";
 
 // Factory
 export function succ<S>(s: S): Succ<S> {
@@ -18,8 +18,8 @@ export function fail<F>(f: F): Fail<F> {
 // Transmute
 export function fromResult<S>(r: Success<S>): Succ<S>;
 export function fromResult<F>(r: Failure<F>): Fail<F>;
-export function fromResult<S, F>(r: Result<S, F>): IRes<S, F>;
-export function fromResult<S, F>(r: Result<S, F>): IRes<S, F> {
+export function fromResult<S, F>(r: Result<S, F>): Res<S, F>;
+export function fromResult<S, F>(r: Result<S, F>): Res<S, F> {
   if (isFail(r)) return new Fail(getFail(r));
   return new Succ(get(r));
 }
@@ -28,20 +28,20 @@ export function fromResult<S, F>(r: Result<S, F>): IRes<S, F> {
 type ToClass<R extends Result<unknown,unknown>> =
   [R] extends [Success<infer S>] ? Succ<S>
 : [R] extends [Failure<infer F>] ? Fail< F>
-: [R] extends [Result<infer S, infer F>] ? IRes<S, F>
+: [R] extends [Result<infer S, infer F>] ? Res<S, F>
 : never
 
 export function all<const RS extends readonly Result<unknown, unknown>[] | []>(rs: RS): ToClass<All<RS>> {
   return fromResult(_all(rs)) as any;
 }
 
-export function resulting<S, F = unknown>(fn: () => S): IRes<S, F> {
+export function resulting<S, F = unknown>(fn: () => S): Res<S, F> {
   try {
     return new Succ(fn());
   } catch (e) {
     return new Fail(e as F);
   }
 }
-export function resultify<A extends unknown[], R, F = unknown>(fn: (...args: A) => R): (...args: A) => IRes<R, F> {
+export function resultify<A extends unknown[], R, F = unknown>(fn: (...args: A) => R): (...args: A) => Res<R, F> {
   return (...args) => resulting(() => fn(...args));
 }
