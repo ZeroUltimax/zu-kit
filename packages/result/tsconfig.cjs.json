@@ -2,9 +2,10 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "dist/cjs",
+    "types": [],
     "verbatimModuleSyntax": false,
     "module": "commonjs",
-    "moduleResolution": "node10"
+    "moduleResolution": "bundler"
   },
   // Exclude tests from compilation
   "exclude": ["**/tests", "**/*.test.ts", "**/*.spec.ts"]

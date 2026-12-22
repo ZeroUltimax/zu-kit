@@ -1,8 +1,8 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "rootDir": "src",
-    "outDir": "dist/esm"
+    "outDir": "dist/esm",
+    "types": []
   },
   // Exclude tests from compilation
   "exclude": ["**/tests", "**/*.test.ts", "**/*.spec.ts"]
