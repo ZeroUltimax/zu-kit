@@ -39,7 +39,7 @@ describe("Result guard", () => {
   });
 
   describe("Failure Guard", () => {
-    it("Success is a not a failure", () => {
+    it("Success is not a failure", () => {
       const r = succ(1);
       const actual = isFail(r);
       assert(!actual);
@@ -60,7 +60,7 @@ describe("Result guard", () => {
       r satisfies Failure<string>;
     });
 
-    it("Failure Result is a failrue", () => {
+    it("Failure Result is a failure", () => {
       const r = res<number, string>(1, "1");
       const actual = isFail(r);
       assert(actual);

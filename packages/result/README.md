@@ -1,10 +1,13 @@
 # ZeroUltimax's Result
 
-A typescript result wrapper primitive that returns either a success or an error.
+A small, type-safe `Result` for TypeScript: either a success or a failure. You always know what you're going to get.
 
-One of Typescript's greatest strengths is its type system. Yet, it cannot express the concept of operations that can fail. And sometimes, you need to know what the result of an operation is, not only when it succeeds, but also when it fails. This is where the `Result` type comes in handy. It represents either a success or a failure, allowing you to handle both cases explicitly.
+TypeScript tells you what a function returns, but not what it throws. With `Result`, failures are brought forward into the function's signature, alongside the successful return value. TypeScript now knows exactly how your function can end, and so will anyone who calls it.
 
-The Result library provides you a simple and type-safe way to work with operations that can fail. You can create, transform, read, combine and chain results to create robust and maintainable code.
+- You see every way an operation can fail, right there in the type. Even after chaining a bunch of them.
+- Types stay narrow, a known success won't drag in failure types.
+- Pick your style: plain functions, curried functions or classes.
+- Works with arrays, loops, promises and exceptions, so you can add it progressively.
 
 ## Install
 
@@ -12,60 +15,76 @@ The Result library provides you a simple and type-safe way to work with operatio
 npm install zu-res
 ```
 
+It has no dependencies, comes in both ESM and CommonJS, and supports Node 18 and up. It needs TypeScript 5.0 or later.
+
 ## Usage
 
 ```typescript
-import {
-  fail,
-  get,
-  isSucc,
-  map,
-  orElse,
-  type Result,
-  type Success,
-  succ,
-} from "zu-res";
+import { andThen, fail, mapElse, type Result, succ } from "zu-res";
 
-// Create a result representing a division
-function divide(a: number, b: number): Result<number, string> {
-  if (b === 0) return fail("Division by zero");
-  return succ(a / b);
+function parseAge(input: string): Result<number, "not a number" | "negative"> {
+  const age = Number.parseInt(input, 10);
+  if (Number.isNaN(age)) return fail("not a number");
+  if (age < 0) return fail("negative");
+  return succ(age);
 }
 
-// Map the success value to double it
-function double(res: Result<number, string>): Result<number, string> {
-  return map(res, (v) => v * 2);
+function checkAdult(age: number): Result<number, "too young"> {
+  if (age < 18) return fail("too young");
+  return succ(age);
 }
 
-// Do something in case of an error
-function defaultZero(res: Result<number, string>): Success<number> {
-  return orElse(res, (e) => {
-    console.warn("Error handled:", e);
-    return succ(0);
-  });
+function welcome(input: string): string {
+  // Result<number, "not a number" | "negative" | "too young">
+  const adult = andThen(parseAge(input), checkAdult);
+
+  return mapElse(
+    adult,
+    (age) => `Welcome! You're ${age}.`,
+    (reason) => `Sorry, that's ${reason}.`,
+  );
 }
 
-// Check the result type, and do something with the success value
-function logSuccess(res: Result<number, string>): void {
-  if (isSucc(res)) {
-    const s = get(res);
-    console.log("Success:", s);
-  }
-}
-
-function chain(a: number, b: number): void {
-  const divided = divide(a, b);
-  const doubled = double(divided);
-  const defaulted = defaultZero(doubled);
-  logSuccess(defaulted);
-}
-
-chain(30, 3); // 30 / 3 * 2 => Success: 20
-chain(30, 0); // Error handled: Division by zero => Success: 0
+welcome("42"); // "Welcome! You're 42."
+welcome("12"); // "Sorry, that's too young."
+welcome("abc"); // "Sorry, that's not a number."
 ```
 
-## API
+## Pick Your Style
 
-- [Core API](./docs/api-core.md)
-- [Functional-style API](./docs/api-fn.md)
-- [Object-style API](./docs/api-obj.md)
+```typescript
+// Core: plain functions
+import { getOr, map, succ } from "zu-res";
+
+const double = (n: number) => n * 2;
+
+getOr(map(succ(1), double), 0); // 2
+```
+
+```typescript
+// Functional: curried, prepare first and use later
+import { getOr, map, succ } from "zu-res/fn";
+
+const double = map((n: number) => n * 2);
+const orZero = getOr(0);
+
+orZero(double(succ(1))); // 2
+```
+
+```typescript
+// Object-oriented: chain methods
+import { Succ } from "zu-res/obj";
+
+const double = (n: number) => n * 2;
+
+new Succ(1).map(double).getOr(0); // 2
+```
+
+Each has its own trade-offs. See [Styles](./docs/concepts.md#styles) to help you choose.
+
+## Documentation
+
+- [Concepts](./docs/concepts.md): what a `Result` is, and which style to pick. Start here!
+- [Core API](./docs/api-core.md): what every operation does
+- [Functional API](./docs/api-fn.md): specifics of the curried versions
+- [Object-oriented API](./docs/api-obj.md): specifics of the `Succ` and `Fail` classes

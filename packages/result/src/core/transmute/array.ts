@@ -47,7 +47,7 @@ type ConcatSucc<A, B> =
 type ConcatFail<A, B> = Extract<A | B, Failure<unknown>>;
 
 // biome-ignore format: Readability
-// Create a nice Result type with all successes united and and failures united
+// Create a nice Result type with all successes united and failures united
 type ResultUnion<R> =
   [R] extends [never] ? never // This annoying case prevents `[never] extends [Result<unknown,unknown>]`
 : [R] extends [Success<infer S>] ? Success<S>  

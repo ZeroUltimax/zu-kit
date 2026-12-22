@@ -1,68 +1,10 @@
-# Result API - Core Concepts
-
-Welcome! I created `zu-res` after having to deal with ad-hoc and untyped error handling in TypeScript project for years. I wanted something useful, type-safe, and ergonomic that could help me write clear and maintainable code.
-
-This documentation will go over the core APIs and available for working with `Result` types, and hopefully give you some ideas on how to use them effectively in your own projects.
-
-## Understanding the Result Type
-
-A `Result<S, F>` lets you represent the outcome of an operation: either a success (`Success<S>`) with a value of type `S`, or a failure (`Failure<F>`) with an error of type `F`. This pattern is great for handling errors in a predictable and type-safe way, which is nigh-impossible with traditional exception-based error handling.
-
-### Success Type
-
-A `Success<S>` represents a successful outcome of an operation, containing a value of type `S`. In practice, this means that your function completed normally and returned a value `S`.
-
-> If your operation succeeds but doesn’t need to return a value, you can use `null` for the success type `S`.
-
-### Failure Type
-
-A `Failure<F>` represents an outcome where an operation has failed, usually due to an error in an external system or invalid input. This would perviously be handled by throwing exceptions. Instead, the failure is captured in a `Failure<F>` object containing an error value of type `F`.
-
-This is where the `Result` pattern shines, as it gives you the exact type of the error, allowing you to handle it appropriately without resorting to untyped exceptions. It also clearly documents the possible failure modes of your functions.
-
-> The type of your failures aren't limited to `Error` objects. You can create custom error types, return strings, errors codes, or any other type that makes sense for your application.
-
-### Overloaded API Functions
-
-Many API functions are overloaded to work with both `Success` and `Failure` directly. This helps keep your types precise and avoids unnecessary type widening.
-
-```typescript
-const success42 = succ(42); // Success(42)
-const failureA = fail("Error A"); // Failure("Error A")
-const result99 = succ(99) as Result<number, string>;
-
-function double(n) {
-  return n * 2;
-}
-
-function allCaps(s: string): string {
-  return s.toUpperCase();
-}
-
-// mapElse knowns that success42 is Success<number>, so the result will come from invoking `double`
-mapElse(success42, double, allCaps); // result type inferred number
-
-// mapElse knowns that failureA is Failure<string>, so the result will come from invoking `allCaps`
-mapElse(failureA, double, allCaps); // result type inferred string
-
-// mapElse does not know if result99 is Success<number> or Failure<string>, so the result is either a number or a string
-mapElse(result99, double, allCaps); // result type inferred number | string
-```
-
-### How the Result Pattern Works
-
-A `Result<S, F>` is just a union of two types: `Success<S>` and `Failure<F>`. The API gives you tools to create, check, read, transform, and chain results in a type-safe way.
-
-While you could manually create `Success` and `Failure` objects, it’s best to use the provided factory functions. Not only will this keep your code consistent, but it also lets the `zu-res` library evolve without breaking your usage.
-
-- Factory functions ensure objects are created in a predictable way, which can help JavaScript engines optimize your code.
-- They also allow the internal structure of `Success` and `Failure` to change safely in future versions.
-
-# API Details
+# Result API - Core
 
 ## Creating Results
 
-You can create a `Result` using a factory function, depending on whether you want to represent a success or a failure.
+When coding with results, think of `succ` as your `return`, and `fail` as your `throw`. The difference is that the result you have is just another value. You can return it or manipulate it however you need.
+
+While you could manually create `Success` and `Failure` objects, it’s best to use the provided factory functions. Not only will this keep your code consistent, but it also lets the `zu-res` library evolve without breaking your usage.
 
 ### Creating a Success Result
 
@@ -91,7 +33,7 @@ To determine whether a `Result` is a `Success` or a `Failure`, use the provided 
 - `isSucc(r: Result): r is Success` returns `true` if the result is a success.
 - `isFail(r: Result): r is Failure` returns `true` if the result is a failure.
 
-These type guards create an explicit type assertion, allowing TypeScript to precisely infer whether the result is a success or a failure. This enables you to safely use functions that are specific to each case, such as `get` for successes and `getFail` for failures, without type errors or unsafe casts.
+These type guards create an explicit type assertion, allowing TypeScript to precisely infer whether the result is a success or a failure.
 
 ```typescript
 function handleResult<S, F>(r: Result<S, F>): void {
@@ -107,7 +49,7 @@ function handleResult<S, F>(r: Result<S, F>): void {
 
 ## Accessing Values from Results
 
-To access the value inside a `Result`, use one of the following functions based on your situation. Avoid directly accessing the internal properties of `Success` and `Failure` objects, as these are considered implementation details and may change in future versions.
+Use the functions below instead of reading the properties of a `Success` or `Failure` yourself. The exact properties are an implementation detail, and they might change (it already did once). 
 
 ### Extracting Values from Known Results
 
@@ -159,13 +101,13 @@ const failure = fail("Some Error");
 getOr(success, 99); // 42
 getOr(failure, 99); // 99
 
-getElse(success, (f) => f.length); // 42
-getElse(failure, (f) => f.length); // 10 ( "Some Error".length )
+getElse(success, (f: string) => f.length); // 42
+getElse(failure, (f: string) => f.length); // 10 ( "Some Error".length )
 ```
 
 ## Transforming Result Values
 
-You can transform the value inside a `Result` using the following functions, depending on whether you want to operate on a success or a failure.
+Results don't need to be unpacked to be used. You can work through transformations instead, which helps decouple your workflow from the handling of success and failure cases.
 
 ### Transforming Success Values
 
@@ -197,7 +139,8 @@ mapFail(failure, lowerCase); // Failure("some error")
 
 ### Transforming and Extracting Values
 
-Sometimes, you want to transform a result and immediately extract a plain value rather than getting back another `Result`. This is useful when you want to finish your error handling and move on with a regular value, whether the operation succeeded or failed.
+Sometimes, you want to transform a result and immediately extract a plain value rather than getting back another `Result`.
+This typically comes up at the end of a chain, once you're done with results and need something concrete to work with.
 
 If you want to provide a simple default value in case of failure, use `mapOr(r: Result, proj: (s: S) => T, def: U): T | U`.
 
@@ -208,8 +151,6 @@ If you want to derive a value from the failure in case of an error, use `mapElse
 
 - If the result is a `Success`, it returns the transformed value.
 - If it’s a `Failure`, it calls `projFail` to produce a value from the error.
-
-These functions are especially handy at the end of a chain of operations, when you want to convert a `Result` into a value you can use directly.
 
 ```typescript
 const success = succ(42);
@@ -227,11 +168,13 @@ mapElse(failure, addOne, getLength); // 10
 
 ## Composing and Chaining Result Operations
 
-A major strength of the `Result` pattern is how easily you can combine and chain operations that might fail, all while keeping your code type-safe and readable. The following functions help you build up more complex logic from simple results.
+Operations that can fail often come in groups. Once you start using `Result`s, you'll want to combine them. And, when one operation depends on the outcome of another, you can chain them.
 
 ### Combining Results
 
-When you have the result of two operations and want to combine them, you have two main options depending on how you want to handle the combination of successes and failures.
+Reach for the combiners when you have two results that don't depend on each other, and you want to combine them into a single logical conclusion.
+
+> When you need the values of all the results, you'll want to use [`all`](#working-with-arrays-of-results) instead.
 
 If you want a success only when both operations succeed, use `and(a: Result, b: Result): Result`.
 
@@ -263,14 +206,14 @@ or(failureA, failureB); // Failure("Error B")
 
 ### Chaining Dependent Result Operations
 
-When you have a sequence of operations where each step depends on the previous one succeeding, you can chain them without manual checks. Just like with combining results, there are two main functions you can use, depending on how you want to handle success and failure cases.
+When you have a sequence of operations where each step depends on the previous one succeeding, you can chain them without manual checks.
 
-If you want to continue operating on the success value, use the `andThen(r: Result, fn: (s: S) => Result<T, F>): Result<T, F>` function.
+If you want to continue operating on the success value, use the `andThen(r: Result<S, F>, fn: (s: S) => Result<T, G>): Result<T, F | G>` function.
 
 - If the result is a `Success`, it will invoke `fn` with the success value and return the resulting `Result`.
 - If the result is a `Failure`, it will return the failure unchanged.
 
-If you want to provide an alternative operation in case of failure, use the `orElse(r: Result, fn: (f: F) => Result<S, G>): Result<S, G>` function.
+If you want to provide an alternative operation in case of failure, use the `orElse(r: Result<S, F>, fn: (f: F) => Result<T, G>): Result<S | T, G>` function.
 
 - If the result is a `Success`, it will return the success unchanged.
 - If the result is a `Failure`, it will invoke `fn` with the failure value and return the resulting `Result`.
@@ -300,12 +243,37 @@ andThen(divide(10, -2), sqrt); // Failure("Square root of negative number")
 
 orElse(divide(10, 2), defaultZero); // Success(5)
 orElse(divide(10, 0), defaultZero); // Error encountered: Division by zero. => Success(0)
-orElse(divide(10, -2), defaultZero); // Error encountered: Square root of negative number. => Success(0)
 ```
+
+### Combining Result Types
+
+It's quite common to have multiple modes of failure in an application, each with its own failure type. It's less common to see this on the success side, but it happens there too.
+
+When combining operations, you don't need to manually track all the possible types. Chaining with `andThen` and `orElse` will automatically track all the ways things can succeed or fail; you end up with a clean union `Result` type.
+
+```typescript
+function first(): Result<1, "1"> {
+  return succ(1);
+}
+
+function second(): Result<2, "2"> {
+  return succ(2);
+}
+
+// Either one can fail, but only the second one's success gets through
+const both: Result<2, "1" | "2"> = andThen(first(), second); // Success(2)
+
+// Either one can succeed, but only the second one's failure gets through
+const either: Result<1 | 2, "2"> = orElse(first(), second); // Success(1)
+```
+
+> The `andThen` way of coding feels really close to how promises chain with `.then()`, and `orElse` is similar to `.catch()`. I love that you end up knowing the full failure type too, not just the success type.
 
 ## Integrating Results with Real-World Code
 
-The `Result` type is designed to fit naturally into real-world TypeScript code, not just isolated functions. This section shows how you can use results with common JavaScript and TypeScript constructs, like arrays, iterators, promises, exceptions, and try-catch patterns. By using these patterns, it becomes much easier to make `Result` a natural part of your everyday code.
+The `Result` type is designed to fit into real-world code. It integrates neatly with what you already use every day: arrays, loops, promises, and even exceptions. You can add them in gradually, no need to rip and replace everything. Use results when they fit, and they'll naturally become part of your code.
+
+> To be fair, some (me included) would argue that `Result` grows into your codebase like ivy on a wall. That's not exactly wrong, but unlike `Promise`, you're given simple exit points to limit the spread: `getOr`, `mapOr` and family bring you back into plain value land.
 
 ### Working with Arrays of Results
 
@@ -314,9 +282,7 @@ When you have an array of results, you’ll often want to combine them into a si
 - If every item is a `Success`, you get a `Success` containing an array of all the values.
 - Otherwise, you get the first `Failure` encountered.
 
-This pattern is useful for validating or processing a batch of items, where you want to succeed only if everything worked.
-
-> The `all` function is overloaded to preserve as much type information as possible. If you pass an array of known `Success` or `Failure` results, the returned type will reflect that.
+> The type of `all` preserves as much information as possible. If you pass an array of known `Success` or `Failure` results, the returned type will reflect that.
 
 ```typescript
 const success42 = succ(42);
@@ -336,8 +302,6 @@ The `iter(r: Result<S, F>): Iterable<S>` function lets you work directly with th
 
 - If the result is a `Success`, the loop runs once with the success value.
 - If the result is a `Failure`, the loop does not run at all.
-
-This makes it easy to write code that operates on the success value in place, and simply does nothing if the result was a failure.
 
 > If this feels strange... That's because it is! We're hacking the iterable protocol to transform a for...of loop into a conditional expression. I rarely use this pattern, but it's handy for quick, inline success handling without extra boilerplate.
 
@@ -364,9 +328,11 @@ The `awaited(r: Result<Promise<S>, F>): Promise<Result<S, F>>` function handles 
 - If the result is a `Success`, it will await the promise and return a `Promise<Success>` with the resolved value.
 - Otherwise, it will return the failure unchanged, as a `Promise<Failure>`.
 
+> `awaited` flips things around, but it doesn't catch anything. If the promise inside `Success` rejects, the promise you get back rejects too. Only use it when you know the promise won't reject (or are willing to face the consequences).
+
 ```typescript
 async function doWork(value: number): Promise<number> {
-  // Simulate async some work
+  // Simulate some async work
   return value * value;
 }
 
@@ -390,7 +356,7 @@ While the `Result` type is designed to help you avoid exceptions, sometimes you 
 
 There’s also an async version, `throwingAsync(r: Result<Promise<S>, F>): Promise<S>`, which works the same way but with promises.
 
-> Although the whole point of `Result` is to avoid exceptions, you have to admit that not everyone is going to eb on board with that idea.
+> Although the whole point of `Result` is to avoid exceptions, you have to admit that not everyone is going to be on board with that idea.
 > Or maybe you're using a library that expects exceptions for error handling, in which case you don't have much choice.
 > It could even be that you just want to “unwrap” a result and let failures bubble up as thrown errors. I'm not judging!
 
@@ -411,17 +377,21 @@ try {
 }
 ```
 
-### Converting Exceptions based code to Results base code
+### Converting Exception-Based Code to Results
 
 Sometimes you have code that might throw an exception, but you want to work with results instead of try/catch blocks. The `resulting(fn: () => S): Result<S, F>` function lets you wrap any function that might throw, converting it into a `Result`:
 
 - If the function runs without throwing, you get a `Success` with the returned value.
 - If the function throws, you get a `Failure` with the thrown error.
 
-If you want to convert an entire function (not just a single call) into a result-returning version, use `resultify(fn: (...args: A) => R): (...args: A) => Result<R, F>`. This wraps the function so every call returns a `Result` instead of throwing.
+If you want to convert an entire function (not just a single call) into a result-returning version, use `resultify(fn: (...args: A) => R): (...args: A) => Result<R, F>`.
 
-> I took this idea from node's `util.promisify` function. It lets you bridge old callback-based code to make it Promise base.
+> I took this idea from node's `util.promisify` function. It lets you bridge old callback-based code to make it promise-based.
 > In the same vein, even though I dream of a future where everyone uses `Result` types, the current reality is that code throws exceptions. `resultify` helps you work with what you've got.
+
+**Be wary!** The failure type is a promise YOU make, not something that can get checked by TypeScript. If we knew what error a function would throw, we wouldn't need this library. That's why the default type is `unknown`; unless you're certain of what gets thrown, stick with it.
+
+On top of that, only sync exceptions get caught. Anything `async` passes right through. Don't use this on async functions, otherwise you'll end up with a `Success` holding a rejected promise.
 
 ```typescript
 function multiplyThenAdd(a: number, b: number, c: number): number {
@@ -432,6 +402,7 @@ function multiplyThenAdd(a: number, b: number, c: number): number {
 resulting(() => multiplyThenAdd(2, 3, 4)); // Success(10)
 resulting(() => multiplyThenAdd(-2, 3, 4)); // Failure("Negative numbers are not allowed.")
 
+// `multiplyThenAdd` only throws strings, so it's safe to specify the failure type as `string`
 const multiplyThenAddWithResult: (
   a: number,
   b: number,
@@ -440,4 +411,16 @@ const multiplyThenAddWithResult: (
 
 multiplyThenAddWithResult(5, 6, 7); // Success(37)
 multiplyThenAddWithResult(5, -6, 7); // Failure("Negative numbers are not allowed.")
+```
+
+## Narrow and Precise Types
+
+The `Result` functions keep their types as narrow as possible. If TypeScript knows you're holding a `Success`, you won't get the types of a `Failure` mixed in.
+
+```typescript
+getOr(succ(1), null); // number
+getOr(fail("2"), null); // null
+
+// We don't know which one it is, so it could be either
+getOr(succ(1) as Result<number, string>, null); // number | null
 ```

@@ -25,7 +25,7 @@ We won't repeat the entire API here, only the functions that have a different si
 
 ## Default Value Getters
 
-The value getter functions in curried form lets you specify the default value or default value function first.
+The value getter functions in curried form let you specify the default value or default value function first.
 
 - `getOr(def: DS): (r: Result<S, F>) => S | DS` takes the default value, and returns a getter function. The getter function will return either the success value or the default.
 - `getElse(defFn: (f: F) => DS): (r: Result<S, F>) => S | DS` takes the default value function, and returns a getter function. The getter function will return either the success value or the result of calling the default value function with the failure value.
@@ -83,8 +83,8 @@ const getSqrtOrCaps = mapElse(
 tripleOrZero(success42); // 126
 tripleOrZero(failureA); // 0
 
-getSqrtOrStringLength(success42); // 6.48074069840786
-getSqrtOrStringLength(failureA); // "ERROR A"
+getSqrtOrCaps(success42); // 6.48074069840786
+getSqrtOrCaps(failureA); // "ERROR A"
 ```
 
 > My examples here aren't the best, mainly because I struggle to come up with good examples on the spot. Feel free to suggest improvements or better examples!
@@ -95,8 +95,8 @@ The composing and chaining functions are also curried, allowing you to create sp
 
 Though a bit strange to use, the composing functions take the second result first, and return a function that takes the first result.
 
-- `and(b: Result<T, F>): (a: Result<S, F>) => Result<T, F>` takes the second result, and returns a function that takes the first result. The returned function will return the second result if both are successes, or the first failure encountered.
-- `or(b: Result<S, G>): (a: Result<S, F>) => Result<S, G>` takes the second result, and returns a function that takes the first result. The returned function will return the first success encountered, or the last failure if both are failures.
+- `and(b: Result<T, G>): (a: Result<S, F>) => Result<T, F | G>` takes the second result, and returns a function that takes the first result. The returned function will return the second result if both are successes, or the first failure encountered.
+- `or(b: Result<T, G>): (a: Result<S, F>) => Result<S | T, G>` takes the second result, and returns a function that takes the first result. The returned function will return the first success encountered, or the last failure if both are failures.
 
 > I've never had to use these composing functions in this form, but they're here if you need them!
 
@@ -123,10 +123,10 @@ orB(success42); // succ(42)
 orB(failureA); // fail("Error B")
 ```
 
-The real powerhouse of the functional API are the chaining functions, they let you build up a complete chain of operations. They take the chained function first, and return a function that takes the result to operate on.
+The real powerhouses of the functional API are the chaining functions, they let you build up a complete chain of operations. They take the chained function first, and return a function that takes the result to operate on.
 
-- `andThen(fn: (s: S) => Result<T, F>): (r: Result<S, F>) => Result<T, F>` takes a function that produces a result from a success value, and returns a function that takes a result. The returned function will invoke the chained function if the result is a success.
-- `orElse(fn: (f: F) => Result<S, G>): (r: Result<S, F>) => Result<S, G>` takes a function that produces a result from a failure value, and returns a function that takes a result. The returned function will invoke the chained function if the result is a failure.
+- `andThen(fn: (s: S) => Result<T, G>): (r: Result<S, F>) => Result<T, F | G>` takes a function that produces a result from a success value, and returns a function that takes a result. The returned function will invoke the chained function if the result is a success.
+- `orElse(fn: (f: F) => Result<T, G>): (r: Result<S, F>) => Result<S | T, G>` takes a function that produces a result from a failure value, and returns a function that takes a result. The returned function will invoke the chained function if the result is a failure.
 
 ```typescript
 const success42 = succ(42);

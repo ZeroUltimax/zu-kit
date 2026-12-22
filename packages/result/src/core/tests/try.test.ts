@@ -22,14 +22,14 @@ describe("Resulting transmutation", () => {
     assert.deepStrictEqual(actual, expected);
   });
 
-  it("tryifies a successful function", () => {
+  it("resultifies a successful function", () => {
     const tryAdd = resultify(add) satisfies (a: 1, b: 2) => Result<3, unknown>;
     const expected = succ(3);
     const actual = tryAdd(1, 2);
     assert.deepStrictEqual(actual, expected);
   });
 
-  it("tryifies a throwing function", () => {
+  it("resultifies a throwing function", () => {
     const tryThrowMultiply = resultify(throwMultiply) satisfies (a: 4, b: 5) => Result<6, unknown>;
     const expected = fail(20);
     const actual = tryThrowMultiply(4, 5);

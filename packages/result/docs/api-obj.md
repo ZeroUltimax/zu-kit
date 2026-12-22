@@ -1,8 +1,8 @@
-# Result API - Object Style
+# Result API - Object-Oriented Style
 
 If you find the core API too clunky and the functional API not to your taste, there's also an object-oriented style API available. This style works a bit differently, as the methods are implemented as member functions of two Result classes, `Succ` and `Fail`. This makes it easy to chain operations directly on the result objects themselves.
 
-> The object-oriented style has a major downside in that it is not tree-shakeable. If you use this style, the entire API will be included in your bundle, even if you only use a small part of it.
+> Object-oriented style has a major downside in that it is not tree-shakeable. If you use this style, the entire API will be included in your bundle, even if you only use a small part of it.
 
 This style is available by importing from the `zu-res/obj` module.
 
@@ -31,17 +31,15 @@ success42.map(addOne).andThen(inverse).orElse(allCaps); // Succ(1/43)
 failureA.map(addOne).andThen(inverse).orElse(allCaps); // Fail("ERROR A")
 ```
 
-The methods available on `Succ` and `Fail` instances correspond to core API functions, so we won't go in details here. For the full API reference, see [the core API docs](api-core.md).
+The methods available on `Succ` and `Fail` instances correspond to core API functions, so we won't go into details here. For the full API reference, see [the core API docs](api-core.md).
 
 ## Object Oriented Concepts
 
-The object-oriented style uses different concepts from the core and functional styles. It relies on classes and interfaces to provide a more traditional object-oriented programming experience.
-
-The object oriented style uses different concepts from the core and functional styles. They rely on classes and interfaces to provide a more traditional object-oriented programming experience.
+Object-oriented style uses different concepts from Core and Functional style. It relies on classes and interfaces to provide a more traditional object-oriented programming experience.
 
 ### The IRes interface
 
-The secret sauce that makes the object-oriented style work is the `IRes` interface, which both `Succ` and `Fail` implement. This interface defines all the methods that can be called on result objects, allowing you to chain operations seamlessly.
+The secret sauce that makes Object-oriented style work is the `IRes` interface, which both `Succ` and `Fail` implement. This interface defines all the methods that can be called on result objects, allowing you to chain operations seamlessly.
 
 You should use it as the return type of functions that return either a success or a failure, as it simplifies the returned type signature. (This was not the case in the core-style API.)
 
@@ -71,7 +69,7 @@ divide(0, 99).andThen(sqrt); // Fail("Square root of negative number")
 
 Surprisingly, there is no single Result class. Instead, there are two separate classes: `Succ` for successful results and `Fail` for failures. Both classes implement the `IRes` interface, which defines the methods available on result objects.
 
-Moreover, both classes also implement the `Result` type from the core API, so you can them as arguments to the core and functional API functions as well, though this will result in losing the chaining capabilities of the object-oriented style.
+Moreover, both classes also implement the `Result` type from the core API, so you can use them as arguments to the core and functional API functions as well, though this will result in losing the chaining capabilities of Object-oriented style.
 
 ### Overloaded methods
 
@@ -80,7 +78,7 @@ In the core API, some functions are overloaded to give more precise types based 
 In practice, this means two things:
 
 1. If you have a known `Succ` or `Fail` instance, calling these methods will yield more precise types.
-2. The methods are optimized to account for the fact they know if they are called on a success or a failure, avoiding unnecessary checks.
+2. The methods already know if they're on a success or a failure, so they don't need to check.
 
 ```typescript
 const success42 = new Succ(42);
@@ -98,13 +96,13 @@ failureA.map(addOne); // Known to be Fail<string>
 
 Here's a quick overview of the available methods on `Succ` and `Fail` instances. For more details on the parameters and return types, refer to the [core API documentation](api-core.md).
 
-If a section contains new details specific to the object-oriented style, they will be annotated with this icon: 💡
+If a section contains new details specific to Object-oriented style, they will be annotated with this icon: 💡
 
 ## Creating Results
 
 Creating results can be done in a few ways:
 
-- Using the factory functions (`succ`, `fail`), just like in the core API.
+- Using the factory functions, `succ` and `fail`.
 - 💡 Simply `new`ing up an instance of `Succ` or `Fail`.
 - 💡 By converting a core result to a class using the `fromResult<S, F>(r: Result<S, F>): IRes<S, F>` function.
 
@@ -156,7 +154,7 @@ To compose results or chain operations, you can use:
 
 ## Integrations
 
-Just like in the core API, the object-oriented style provides utility functions for common patterns. The way to use them depends on if you start from a non-Result value or from existing Result instances.
+There are utilities to help with common patterns. The way to use them depends on if you start from a non-Result value or from existing Result instances.
 
 ### Non result starting points
 
@@ -167,7 +165,7 @@ Just like in the core API, the object-oriented style provides utility functions 
 ### Result starting points
 
 - 💡 The iterator protocol is baked into the class. Just use it directly in a for...of loop.
-- `.awaited()` will await a contained `Promise` and return a Promise of an `IRes` with the resolved value or rejection reason.
+- `.awaited()` will await a contained `Promise` and return a Promise of an `IRes` with the resolved value. It doesn't catch anything: if the promise rejects, you get a rejection, not a `Fail`.
 - `.throwing()` and `.throwingAsync()` will return the success value or throw the failure value as an exception.
 
 ### 💡 Iterator Protocol

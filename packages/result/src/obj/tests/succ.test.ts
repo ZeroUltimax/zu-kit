@@ -13,7 +13,7 @@ describe("Obj Success", () => {
       assert(actual);
     });
 
-    it("Success is a not a failure", () => {
+    it("Success is not a failure", () => {
       const actual = r.isFail();
       assert(!actual);
     });
@@ -45,7 +45,7 @@ describe("Obj Success", () => {
     it("Else gets the result when success", () => {
       const expected = 1 as const;
       /* node:coverage ignore next */
-      const neverCall = (): 2 => assert.fail("Expected to not call `neverCalled`");
+      const neverCall = (): 2 => assert.fail("Expected to not call `neverCall`");
       const actual = r.getElse(neverCall) satisfies 1;
 
       assert.equal(actual, expected);

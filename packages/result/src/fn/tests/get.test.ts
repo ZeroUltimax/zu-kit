@@ -7,7 +7,7 @@ describe("Functional Getters", () => {
   const getOrTwo = getOr(2 as const);
   const getElseNever = getElse(
     /* node:coverage ignore next */
-    (): 2 => assert.fail("Expected to not call `neverCalled`"),
+    (): 2 => assert.fail("Expected to not call `neverCall`"),
   );
   const getElseTwice = getElse<"1", 2>((f) => (+f * 2) as 2);
 

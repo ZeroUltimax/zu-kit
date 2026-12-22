@@ -6,7 +6,7 @@ import { all, type Failure, fail, type Result, type Success, succ } from "zu-res
 const res = <S, F>(s: S, f: F | null): Result<S, F> => (f != null ? fail(f) : succ(s));
 
 describe("Array transmutation", () => {
-  it("Collates an array of succceses into a success", () => {
+  it("Collates an array of successes into a success", () => {
     const _0 = succ<0>(0);
     const _1 = succ<1>(1);
     const _2 = succ<2>(2);
