@@ -4,11 +4,10 @@ import type { IRes } from "./interface.ts";
 import type { Succ } from "./succ.ts";
 
 export class Fail<F> implements IRes<never, F>, Failure<F> {
-  public readonly succ: null = null;
-  public readonly fail: NonNullable<F>;
+  public readonly f: F;
 
-  constructor(fail: NonNullable<F>) {
-    this.fail = fail;
+  constructor(fail: F) {
+    this.f = fail;
   }
 
   // Guards
@@ -21,33 +20,33 @@ export class Fail<F> implements IRes<never, F>, Failure<F> {
 
   // Getters
   public getFail(): F {
-    return this.fail;
+    return this.f;
   }
   public getChecked(): never {
     throw new TypeError("this is Failure, expected Success");
   }
-  public getFailChecked(): NonNullable<F> {
-    return this.fail;
+  public getFailChecked(): F {
+    return this.f;
   }
   public getOr<DS>(def: DS): DS {
     return def;
   }
   public getElse<DS>(defFn: (f: F) => DS): DS {
-    return defFn(this.fail);
+    return defFn(this.f);
   }
 
   // Maps
   public map(_: unknown): this {
     return this;
   }
-  public mapFail<G>(proj: (f: F) => NonNullable<G>): Fail<G> {
-    return new Fail(proj(this.fail));
+  public mapFail<G>(proj: (f: F) => G): Fail<G> {
+    return new Fail(proj(this.f));
   }
   public mapOr<T, U>(_proj: (s: never) => T, def: U): U {
     return def;
   }
   public mapElse<T, G>(_proj: (s: never) => T, projFail: (f: F) => G): G {
-    return projFail(this.fail);
+    return projFail(this.f);
   }
 
   // Combiners
@@ -61,7 +60,7 @@ export class Fail<F> implements IRes<never, F>, Failure<F> {
     return this;
   }
   public orElse<B extends IRes<unknown, unknown>>(b: (f: F) => B): B {
-    return b(this.fail);
+    return b(this.f);
   }
 
   // Transmuters
@@ -72,9 +71,9 @@ export class Fail<F> implements IRes<never, F>, Failure<F> {
     return Promise.resolve(this);
   }
   public throwing(): never {
-    throw this.fail;
+    throw this.f;
   }
   public throwingAsync(): Promise<never> {
-    return Promise.reject(this.fail);
+    return Promise.reject(this.f);
   }
 }

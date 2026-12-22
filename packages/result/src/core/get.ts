@@ -2,11 +2,11 @@ import type { Failure, Result, Success } from "../type.ts";
 import { isFail, isSucc } from "./guard.ts";
 
 export function get<S>(s: Success<S>): S {
-  return s.succ;
+  return s.s;
 }
 
-export function getFail<F>(f: Failure<F>): NonNullable<F> {
-  return f.fail;
+export function getFail<F>(f: Failure<F>): F {
+  return f.f;
 }
 
 export function getChecked<S>(r: Result<S, unknown>): S {
@@ -14,7 +14,7 @@ export function getChecked<S>(r: Result<S, unknown>): S {
   return get(r);
 }
 
-export function getFailChecked<F>(r: Result<unknown, F>): NonNullable<F> {
+export function getFailChecked<F>(r: Result<unknown, F>): F {
   if (isSucc(r)) throw new TypeError("r is ResultSucc, expected ResultFail");
   return getFail(r);
 }

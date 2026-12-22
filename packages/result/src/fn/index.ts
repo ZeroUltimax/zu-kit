@@ -2,7 +2,6 @@ export {
   all,
   awaited,
   fail,
-  failChecked,
   isFail,
   isSucc,
   iter,

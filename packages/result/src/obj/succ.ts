@@ -4,11 +4,10 @@ import type { Fail } from "./fail.ts";
 import type { IRes } from "./interface.ts";
 
 export class Succ<S> implements IRes<S, never>, Success<S> {
-  public readonly succ: S;
-  public readonly fail: null = null;
+  public readonly s: S;
 
   constructor(succ: S) {
-    this.succ = succ;
+    this.s = succ;
   }
 
   // Guards
@@ -21,33 +20,33 @@ export class Succ<S> implements IRes<S, never>, Success<S> {
 
   // Getters
   public get(): S {
-    return this.succ;
+    return this.s;
   }
   public getChecked(): S {
-    return this.succ;
+    return this.s;
   }
   public getFailChecked(): never {
     throw new TypeError("this is Success, expected Failure");
   }
   public getOr(_def: unknown): S {
-    return this.succ;
+    return this.s;
   }
   public getElse(_defFn: (f: never) => unknown): S {
-    return this.succ;
+    return this.s;
   }
 
   // Maps
   public map<T>(proj: (s: S) => T): Succ<T> {
-    return new Succ(proj(this.succ));
+    return new Succ(proj(this.s));
   }
   public mapFail(_: unknown): this {
     return this;
   }
   public mapOr<T>(proj: (s: S) => T, _: unknown): T {
-    return proj(this.succ);
+    return proj(this.s);
   }
   public mapElse<T>(proj: (s: S) => T, _: unknown): T {
-    return proj(this.succ);
+    return proj(this.s);
   }
 
   // Combiners
@@ -58,7 +57,7 @@ export class Succ<S> implements IRes<S, never>, Success<S> {
     return this;
   }
   public andThen<B extends IRes<unknown, unknown>>(b: (s: S) => B): B {
-    return b(this.succ);
+    return b(this.s);
   }
 
   public orElse(_: unknown): this {
@@ -67,15 +66,15 @@ export class Succ<S> implements IRes<S, never>, Success<S> {
 
   // Transmuters
   public [Symbol.iterator](): Iterator<S> {
-    return new IterOnce(this.succ);
+    return new IterOnce(this.s);
   }
   public awaited(): Promise<Succ<Awaited<S>>> {
-    return Promise.resolve(this.succ).then((succ) => new Succ(succ));
+    return Promise.resolve(this.s).then((succ) => new Succ(succ));
   }
   public throwing(): S {
-    return this.succ;
+    return this.s;
   }
   public throwingAsync(): Promise<Awaited<S>> {
-    return Promise.resolve(this.succ);
+    return Promise.resolve(this.s);
   }
 }

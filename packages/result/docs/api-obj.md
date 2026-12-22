@@ -104,7 +104,7 @@ If a section contains new details specific to the object-oriented style, they wi
 
 Creating results can be done in a few ways:
 
-- Using the factory functions (`succ`, `fail`, `failChecked`, `res`), just like in the core API.
+- Using the factory functions (`succ`, `fail`, `res`), just like in the core API.
 - 💡 Simply `new`ing up an instance of `Succ` or `Fail`.
 - 💡 By converting a core result to a class using the `fromResult<S, F>(r: Result<S, F>): IRes<S, F>` function.
 

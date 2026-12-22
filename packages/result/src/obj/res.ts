@@ -11,12 +11,7 @@ export function succ<S>(s: S): Succ<S> {
   return new Succ(s);
 }
 
-export function fail<F>(f: NonNullable<F>): Fail<F> {
-  return new Fail(f);
-}
-
-export function failChecked<F>(f: F): Fail<F> {
-  if (f == null) throw new TypeError("Expected not null or undefined");
+export function fail<F>(f: F): Fail<F> {
   return new Fail(f);
 }
 
@@ -52,8 +47,7 @@ export function resulting<S, F = unknown>(fn: () => S): IRes<S, F> {
   try {
     return new Succ(fn());
   } catch (e) {
-    if (e == null) throw new TypeError("Expected non nullable error.");
-    return new Fail(e as NonNullable<F>);
+    return new Fail(e as F);
   }
 }
 export function resultify<A extends unknown[], R, F = unknown>(fn: (...args: A) => R): (...args: A) => IRes<R, F> {

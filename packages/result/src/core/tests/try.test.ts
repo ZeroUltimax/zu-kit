@@ -35,13 +35,4 @@ describe("Resulting transmutation", () => {
     const actual = tryThrowMultiply(4, 5);
     assert.deepStrictEqual(actual, expected);
   });
-
-  it("Throws TypeError on nullish error", () => {
-    assert.throws(
-      resultify(() => {
-        throw null;
-      }),
-      TypeError,
-    );
-  });
 });

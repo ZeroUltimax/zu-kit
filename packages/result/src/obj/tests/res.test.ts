@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { all, Fail, fail, failChecked, fromResult, type IRes, res, resultify, resulting, Succ, succ } from "zu-res/obj";
+import { all, Fail, fail, fromResult, type IRes, res, resultify, resulting, Succ, succ } from "zu-res/obj";
 
 describe("Obj Utilities", () => {
   describe("Factory", () => {
@@ -17,20 +17,6 @@ describe("Obj Utilities", () => {
         const actual = fail("1") satisfies Fail<"1">;
 
         assert.deepStrictEqual(actual, expected);
-      });
-    });
-
-    describe("Checked Results", () => {
-      it("Creates a checked failure", () => {
-        const expected = new Fail("1");
-        const actual = failChecked("1") satisfies Fail<"1">;
-
-        assert.deepStrictEqual(actual, expected);
-      });
-
-      it("Fails to create a failure of nullable", () => {
-        assert.throws(() => failChecked(null));
-        assert.throws(() => failChecked(undefined));
       });
     });
 
@@ -159,15 +145,6 @@ describe("Obj Utilities", () => {
         const expected = new Fail(20);
         const actual = tryThrowMultiply(4, 5);
         assert.deepStrictEqual(actual, expected);
-      });
-
-      it("Throws TypeError on nullish error", () => {
-        assert.throws(
-          resultify(() => {
-            throw null;
-          }),
-          TypeError,
-        );
       });
     });
   });

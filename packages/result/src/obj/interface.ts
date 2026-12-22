@@ -8,7 +8,7 @@ export interface IRes<S, F> extends Iterable<S> {
 
   // Getters
   getChecked(): S;
-  getFailChecked(): NonNullable<F>;
+  getFailChecked(): F;
   getOr<DS>(def: DS): S | DS;
   getElse<DS>(defFn: (f: F) => DS): S | DS;
 

@@ -37,7 +37,7 @@ describe("Functional Getters", () => {
 
   it(`Else gets the default when failure`, () => {
     const expected = 2 as const;
-    const r = fail("1");
+    const r = fail("1" as const);
     const actual = getElseTwice(r) satisfies 2;
 
     assert.equal(actual, expected);

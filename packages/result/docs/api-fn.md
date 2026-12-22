@@ -49,7 +49,7 @@ getElseCaps(failureA); // "ERROR A"
 All mapping functions are curried, allowing you to create specialized mappers easily.
 
 - `map(proj: (s: S) => T): (r: Result<S, F>) => Result<T, F>` takes a projection function, and returns a mapper function. The mapper function will apply the projection to the success value if the result is a success.
-- `mapFail(projFail: (f: NonNullable<F>) => NonNullable<G>): (r: Result<S, F>) => Result<S, G>` takes a failure projection function, and returns a failure mapper function. The failure mapper function will apply the projection to the failure value if the result is a failure.
+- `mapFail(projFail: (f: F) => G): (r: Result<S, F>) => Result<S, G>` takes a failure projection function, and returns a failure mapper function. The failure mapper function will apply the projection to the failure value if the result is a failure.
 
 ```typescript
 const success42 = succ(42);

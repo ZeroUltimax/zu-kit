@@ -21,7 +21,6 @@ A `Failure<F>` represents an outcome where an operation has failed, usually due 
 This is where the `Result` pattern shines, as it gives you the exact type of the error, allowing you to handle it appropriately without resorting to untyped exceptions. It also clearly documents the possible failure modes of your functions.
 
 > The type of your failures aren't limited to `Error` objects. You can create custom error types, return strings, errors codes, or any other type that makes sense for your application.
-> The only limitation on failure types is that it cannot be `null` or `undefined`. This is an implementation detail that is necessary to distinguish between success and failure results when created with `res()`. Though, what does it really mean to have a null failure? If your operation cannot fail, why even use a `Result` type?
 
 ### Overloaded API Functions
 
@@ -77,17 +76,13 @@ function multiply(a: number, b: number): Success<number> {
 
 ### Creating a Failure Result
 
-If your operation fails, use the `fail(f: NonNullable<F>): Failure` function to wrap the error value in a `Failure` type.
+If your operation fails, use the `fail(f: F): Failure` function to wrap the error value in a `Failure` type.
 
 ```typescript
 function dislike(a: number): Failure<string> {
   return fail(`I don't like the number ${a}`);
 }
 ```
-
-If the type of your failure is nullable (for example, `string | null | undefined`), but you know at runtime that the value is not `null` or `undefined`, use the `failChecked(f: F): Failure` function to safely discard the `null | undefined` part of the the type and create a safe failure result.
-
-> Using `failChecked` with a value that is actually `null` or `undefined` will lead to runtime errors, so use it only when you are certain of the value.
 
 ### Creating a Result from Values
 
@@ -126,7 +121,7 @@ To access the value inside a `Result`, use one of the following functions based 
 If you already know you have a `Success` or `Failure` (for example, after using a type guard), use:
 
 - `get(s: Success): S` to extract the success value.
-- `getFail(f: Failure): NonNullable<F>` to extract the failure value.
+- `getFail(f: Failure): F` to extract the failure value.
 
 ```typescript
 const success = succ(42);
@@ -142,7 +137,7 @@ getFail(failure); // "Some Error"
 If you are certain a `Result` is a `Success` or `Failure`, but TypeScript cannot infer it, use:
 
 - `getChecked(s: Result<S, unknown>): S` for a success value.
-- `getFailChecked(f: Result<unknown, F>): NonNullable<F>` for a failure value.
+- `getFailChecked(f: Result<unknown, F>): F` for a failure value.
 
 > These functions will throw a runtime error if the `Result` is not of the expected type. Use them only when you are sure.
 
@@ -188,7 +183,7 @@ Often, you want to modify the value inside a successful result without touching 
 
 ### Transforming Failure Values
 
-Sometimes, you want to handle or reformat errors without affecting successful results. The `mapFail(r: Result, projFail: (f: NonNullable<F>) => NonNullable<G>): Result<S, G>` function allows you to transform the failure value only when the result is a failure, leaving successes untouched.
+Sometimes, you want to handle or reformat errors without affecting successful results. The `mapFail(r: Result, projFail: (f: F) => G): Result<S, G>` function allows you to transform the failure value only when the result is a failure, leaving successes untouched.
 
 - If the result is a `Failure`, this applies the function `projFail` to the failure value and returns a new `Result` with the transformed error.
 - If the result is a `Success`, it is returned unchanged.

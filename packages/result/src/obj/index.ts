@@ -4,7 +4,6 @@ export type { IRes } from "./interface.ts";
 export {
   all,
   fail,
-  failChecked,
   fromResult,
   res,
   resultify,
