@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `require("zu-res")` actually works without crashing.
 - Right types for projects using CommonJS.
+- Type of `all` on `Failure[]` now includes a success, since the array could be empty.
 
 [unreleased]: https://github.com/ZeroUltimax/zu-kit/compare/v0.0.0...HEAD
 [0.0.0]: https://github.com/ZeroUltimax/zu-kit/releases/tag/v0.0.0

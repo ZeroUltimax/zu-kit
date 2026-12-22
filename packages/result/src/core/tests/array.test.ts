@@ -46,6 +46,17 @@ describe("Array transmutation", () => {
     assert.deepStrictEqual(actual, expected);
   });
 
+  it("Empty array of failures is a success", () => {
+    const failures: Failure<"1">[] = [];
+
+    const expected = succ<[]>([]);
+    const actual = all(failures) satisfies Result<[], "1">;
+    // Failure<"1"> could also satisfy the above, so check that a success fits too.
+    expected satisfies typeof actual;
+
+    assert.deepStrictEqual(actual, expected);
+  });
+
   it("Returns an explicit failure when at least one failure is explicit", () => {
     const _0 = succ<0>(0);
     const _1 = res<1, "1">(1, "1");

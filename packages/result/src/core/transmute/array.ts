@@ -6,26 +6,17 @@ import { isFail } from "../guard.ts";
 // Without the added `[]` type, fn([]) would infer the array to be type never[] which complicates the logic
 type ResultArray = readonly Result<unknown, unknown>[] | [];
 
-/*
-  I use of [X] extends [Y] is to avoid the distribution over X when X is a generic parameter
-  Result<A,B> extends ResultSucc<unknown> ? "yes" : "no"
-    -> yields "yes" | "no", since it distributes over ResultSucc<A> | ResultFail<B>
-  [Result<A,B>] extends [ResultSucc<unknown>] ? "yes" : "no"
-    -> yields "no"
-  never extends unknown  ? "yes" : "no"
-    -> yields never, since it distributes over the empty set.
-*/
-
 // biome-ignore format: Readability
 export type All<RS extends ResultArray> =
   RS extends readonly [infer H, ...infer T extends ResultArray] ? ConcatRes<MonoTupleResult<H>, All<T>>
 : RS extends readonly [...infer I extends ResultArray, infer L] ? ConcatRes<All<I>, MonoTupleResult<L>>
 : RS extends readonly [] ? Success<[]>
 : RS extends readonly Success<infer S>[] ? Success<S[]>
-: RS extends readonly Failure<infer F>[] ? Failure<F>
+: RS extends readonly Failure<infer F>[] ? Result<[], F> // The array could be empty, which is a success
 : RS extends readonly Result<infer S, infer F>[] ? Result<S[], F>
 : never;
 
+// `[X] extends [Y]` checks a union as a whole, instead of distributing over each member.
 // biome-ignore format: Readability
 type MonoTupleResult<R> =
   [R] extends [Failure<infer F>]      ? Failure<F>
@@ -39,8 +30,8 @@ type ConcatRes<A, B> = [A] extends [Failure<unknown>]
 
 type ConcatSucc<A, B> =
   A extends Success<infer S extends unknown[]>
-    ? B extends Success<infer F extends unknown[]>
-      ? Success<[...S, ...F]>
+    ? B extends Success<infer T extends unknown[]>
+      ? Success<[...S, ...T]>
       : never
     : never;
 
@@ -49,8 +40,7 @@ type ConcatFail<A, B> = Extract<A | B, Failure<unknown>>;
 // biome-ignore format: Readability
 // Create a nice Result type with all successes united and failures united
 type ResultUnion<R> =
-  [R] extends [never] ? never // This annoying case prevents `[never] extends [Result<unknown,unknown>]`
-: [R] extends [Success<infer S>] ? Success<S>  
+  [R] extends [Success<infer S>] ? Success<S>  
 : [R] extends [Failure<infer F>] ? Failure<F>
 : [R] extends [Result<infer S, infer F>] ? Result<S, F>
 : never;
