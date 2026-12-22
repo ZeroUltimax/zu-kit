@@ -20,7 +20,5 @@
     "noUncheckedIndexedAccess": true,
     "noUncheckedSideEffectImports": true,
     "skipLibCheck": true
-  },
-  // Exclude tests from compilation
-  "exclude": ["**/tests", "**/*.test.ts", "**/*.spec.ts"]
+  }
 }
