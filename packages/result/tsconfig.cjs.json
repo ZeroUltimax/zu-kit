@@ -4,18 +4,9 @@
     "outDir": "dist/cjs",
     "verbatimModuleSyntax": false,
     "module": "commonjs",
-    "moduleResolution": "node10",
-    "declaration": false,
-    "declarationMap": false,
-    "isolatedDeclarations": false,
+    "moduleResolution": "node10"
   },
-  "include": [
-    "./src/**/*.ts"
-  ],
+  "include": ["./src/**/*.ts"],
   // Exclude tests from compilation
-  "exclude": [
-    "**/tests",
-    "**/*.test.ts",
-    "**/*.spec.ts"
-  ]
+  "exclude": ["**/tests", "**/*.test.ts", "**/*.spec.ts"]
 }
