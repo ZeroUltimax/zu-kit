@@ -1,8 +1,11 @@
 {
+  "private": true,
   "type": "module",
+  "workspaces": [
+    "packages/result"
+  ],
   "scripts": {
-    "dev": "node --test --watch",
-    "test": "node --test --experimental-test-coverage"
+    "test": "npm test --workspaces"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.2.5",
