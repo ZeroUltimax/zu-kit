@@ -70,7 +70,7 @@ describe("Result getters", () => {
     it("Else gets the result when success", () => {
       const expected = 1 as const;
       /* node:coverage ignore next */
-      const neverCall = (): 2 => assert.fail("Expected to not call `neverCalled`");
+      const neverCall = (_f: string): 2 => assert.fail("Expected to not call `neverCall`");
       const r = succ(expected);
       const actual = getElse(r, neverCall) satisfies 1;
 

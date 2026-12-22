@@ -27,7 +27,7 @@ export function getOr<S, DS>(r: Result<S, unknown>, def: DS): S | DS {
   return get(r);
 }
 
-export function getElse<S>(r: Success<S>, defFn: (f: unknown) => unknown): S;
+export function getElse<S, _F>(r: Success<S>, defFn: (f: _F) => unknown): S;
 export function getElse<F, DS>(r: Failure<F>, defFn: (f: F) => DS): DS;
 export function getElse<S, F, DS>(r: Result<S, F>, defFn: (f: F) => DS): S | DS;
 export function getElse<S, F, DS>(r: Result<S, F>, defFn: (f: F) => DS): S | DS {
