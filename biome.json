@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.2.5/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -15,13 +15,29 @@
     "formatWithErrors": true,
     "lineWidth": 120
   },
+  "json": {
+    "formatter": {
+      "enabled": true
+    }
+  },
+  "markdown": {
+    "formatter": {
+      "enabled": false
+    }
+  },
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
-      "nursery": {
+      "preset": "recommended",
+      "style": {
+        "noUnusedTemplateLiteral": "on",
         "useConsistentArrowReturn": "on",
-        "useConsistentTypeDefinitions": "on"
+        "useConsistentTypeDefinitions": "on",
+        "useNodeAssertStrict": "on",
+        "useReadonlyClassProperties": "on"
+      },
+      "suspicious": {
+        "noImportCycles": "on"
       }
     }
   },

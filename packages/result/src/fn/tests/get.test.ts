@@ -1,4 +1,4 @@
-import assert from "node:assert";
+import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { fail, getElse, getOr, succ } from "zu-res/fn";
@@ -11,7 +11,7 @@ describe("Functional Getters", () => {
   );
   const getElseTwice = getElse<"1", 2>((f) => (+f * 2) as 2);
 
-  it(`Or gets the result when success`, () => {
+  it("Or gets the result when success", () => {
     const expected = 1 as const;
     const r = succ(expected);
     const actual = getOrTwo(r) satisfies 1;
@@ -19,7 +19,7 @@ describe("Functional Getters", () => {
     assert.equal(actual, expected);
   });
 
-  it(`Or gets the default when failure`, () => {
+  it("Or gets the default when failure", () => {
     const expected = 2 as const;
     const r = fail("1");
     const actual = getOrTwo(r) satisfies 2;
@@ -27,7 +27,7 @@ describe("Functional Getters", () => {
     assert.equal(actual, expected);
   });
 
-  it(`Else gets the result when success`, () => {
+  it("Else gets the result when success", () => {
     const expected = 1 as const;
     const r = succ(expected);
     const actual = getElseNever(r) satisfies 1;
@@ -35,7 +35,7 @@ describe("Functional Getters", () => {
     assert.equal(actual, expected);
   });
 
-  it(`Else gets the default when failure`, () => {
+  it("Else gets the default when failure", () => {
     const expected = 2 as const;
     const r = fail("1" as const);
     const actual = getElseTwice(r) satisfies 2;

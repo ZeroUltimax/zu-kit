@@ -36,13 +36,13 @@ describe("Obj Success", () => {
       assert.throws(() => r.getFailChecked());
     });
 
-    it(`Or gets the result when success`, () => {
+    it("Or gets the result when success", () => {
       const expected = 1;
       const actual = r.getOr(2) satisfies 1;
       assert.equal(actual, expected);
     });
 
-    it(`Else gets the result when success`, () => {
+    it("Else gets the result when success", () => {
       const expected = 1 as const;
       /* node:coverage ignore next */
       const neverCall = (): 2 => assert.fail("Expected to not call `neverCalled`");

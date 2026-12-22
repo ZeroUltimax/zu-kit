@@ -35,13 +35,13 @@ describe("Obj Failure", () => {
       assert.equal(actual, expected);
     });
 
-    it(`Or gets the default when failure`, () => {
+    it("Or gets the default when failure", () => {
       const expected = 2 as const;
       const actual = r.getOr(expected) satisfies 2;
       assert.equal(actual, expected);
     });
 
-    it(`Else gets the default when failure`, () => {
+    it("Else gets the default when failure", () => {
       const expected = 2 as const;
       const actual = r.getElse((x: "1"): 2 => (+x * 2) as 2) satisfies 2;
       assert.equal(actual, expected);

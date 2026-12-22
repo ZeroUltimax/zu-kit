@@ -37,11 +37,12 @@ type ConcatRes<A, B> = [A] extends [Failure<unknown>]
   ? A // In case of explicit failure, we know to return it
   : ResultUnion<ConcatSucc<A, B> | ConcatFail<A, B>>;
 
-type ConcatSucc<A, B> = A extends Success<infer S extends unknown[]>
-  ? B extends Success<infer F extends unknown[]>
-    ? Success<[...S, ...F]>
-    : never
-  : never;
+type ConcatSucc<A, B> =
+  A extends Success<infer S extends unknown[]>
+    ? B extends Success<infer F extends unknown[]>
+      ? Success<[...S, ...F]>
+      : never
+    : never;
 
 type ConcatFail<A, B> = Extract<A | B, Failure<unknown>>;
 

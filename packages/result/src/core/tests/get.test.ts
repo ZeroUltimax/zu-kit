@@ -51,7 +51,7 @@ describe("Result getters", () => {
   });
 
   describe("Defaulted Getters", () => {
-    it(`Or gets the result when success`, () => {
+    it("Or gets the result when success", () => {
       const expected = 1 as const;
       const r = succ(expected);
       const actual = getOr(r, 2) satisfies 1;
@@ -59,7 +59,7 @@ describe("Result getters", () => {
       assert.equal(actual, expected);
     });
 
-    it(`Or gets the default when failure`, () => {
+    it("Or gets the default when failure", () => {
       const expected = 2 as const;
       const r = fail("1");
       const actual = getOr(r, expected) satisfies 2;
@@ -67,7 +67,7 @@ describe("Result getters", () => {
       assert.equal(actual, expected);
     });
 
-    it(`Else gets the result when success`, () => {
+    it("Else gets the result when success", () => {
       const expected = 1 as const;
       /* node:coverage ignore next */
       const neverCall = (): 2 => assert.fail("Expected to not call `neverCalled`");
@@ -77,7 +77,7 @@ describe("Result getters", () => {
       assert.equal(actual, expected);
     });
 
-    it(`Else gets the default when failure`, () => {
+    it("Else gets the default when failure", () => {
       const expected = 2 as const;
       const r = fail("1" as const);
       const actual = getElse(r, (x: "1"): 2 => (+x * 2) as 2) satisfies 2;

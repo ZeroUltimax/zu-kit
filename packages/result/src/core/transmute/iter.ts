@@ -17,7 +17,7 @@ export class IterNever implements IterableIterator<never> {
 
 export class IterOnce<T> implements IterableIterator<T> {
   private done = false;
-  private t: T;
+  private readonly t: T;
   constructor(t: T) {
     this.t = t;
   }
