@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { and, andThen, type Failure, fail, or, orElse, type Result, res, type Success, succ } from "zu-res/fn";
+import { and, andThen, type Failure, fail, or, orElse, type Result, type Success, succ } from "zu-res/fn";
+
+const res = <S, F>(s: S, f: F | null): Result<S, F> => (f != null ? fail(f) : succ(s));
 
 describe("Functional Combine", () => {
   describe("and", () => {
@@ -65,7 +67,7 @@ describe("Functional Combine", () => {
     it("returns a mix of failures", () => {
       const r1 = res<1, "1">(1, null);
       const actual = andThenPlus1(r1) satisfies Result<2, "1" | "2">;
-      assert.deepEqual(actual, res<2, "2">(2, null));
+      assert.deepEqual(actual, succ<2>(2));
     });
   });
 
@@ -90,7 +92,7 @@ describe("Functional Combine", () => {
     it("returns a mix of successes", () => {
       const r1 = res<1, "1">(1, null);
       const actual = orElsePlus1(r1) satisfies Result<1 | 2, "2">;
-      assert.deepEqual(actual, res<1, "1">(1, null));
+      assert.deepEqual(actual, succ<1>(1));
     });
   });
 });

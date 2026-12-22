@@ -15,14 +15,6 @@ export function fail<F>(f: F): Fail<F> {
   return new Fail(f);
 }
 
-export function res<S>(s: S, f: null): Succ<S>;
-export function res<F>(s: null, f: F): Fail<F>;
-export function res<S, F>(s: S | null, f: F | null): IRes<S | null, F>;
-export function res<S, F>(s: S | null, f: F | null): IRes<S | null, F> {
-  if (f != null) return fail(f);
-  return succ(s);
-}
-
 // Transmute
 export function fromResult<S>(r: Success<S>): Succ<S>;
 export function fromResult<F>(r: Failure<F>): Fail<F>;

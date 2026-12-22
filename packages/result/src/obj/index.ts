@@ -5,7 +5,6 @@ export {
   all,
   fail,
   fromResult,
-  res,
   resultify,
   resulting,
   succ,

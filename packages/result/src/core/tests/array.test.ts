@@ -1,7 +1,9 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
 
-import { all, type Failure, fail, type Result, res, type Success, succ } from "zu-res";
+import { all, type Failure, fail, type Result, type Success, succ } from "zu-res";
+
+const res = <S, F>(s: S, f: F | null): Result<S, F> => (f != null ? fail(f) : succ(s));
 
 describe("Array transmutation", () => {
   it("Collates an array of succceses into a success", () => {
@@ -27,7 +29,7 @@ describe("Array transmutation", () => {
   });
 
   it("Returns a type union of possible failures", () => {
-    const _0 = res<0, "0">(null, "0");
+    const _0 = res<0, "0">(0, "0");
     const _1 = res<1, "1">(1, null);
     const _2 = res<2, "2">(2, null);
 
@@ -46,7 +48,7 @@ describe("Array transmutation", () => {
 
   it("Returns an explicit failure when at least one failure is explicit", () => {
     const _0 = succ<0>(0);
-    const _1 = res<1, "1">(null, "1");
+    const _1 = res<1, "1">(1, "1");
     const _2 = fail<"2">("2");
 
     const expected = fail("1");
@@ -138,7 +140,7 @@ describe("Array transmutation", () => {
 
     it("mixed failure", () => {
       const s0 = succ<0>(0);
-      const r1 = res<1, "1">(null, "1");
+      const r1 = res<1, "1">(1, "1");
       const r2 = res<2, "2">(2, null);
       const f3 = fail<"3">("3");
 

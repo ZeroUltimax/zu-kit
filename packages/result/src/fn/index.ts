@@ -5,7 +5,6 @@ export {
   isFail,
   isSucc,
   iter,
-  res,
   resultify,
   resulting,
   succ,

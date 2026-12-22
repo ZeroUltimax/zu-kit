@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { type Failure, fail, res, type Success, succ } from "zu-res";
+import { type Failure, fail, type Success, succ } from "zu-res";
 
 describe("Result factories", () => {
   describe("Hard Results", () => {
@@ -15,43 +15,6 @@ describe("Result factories", () => {
     it("Creates a failure", () => {
       const expected = { f: "1" };
       const actual = fail("1") satisfies Failure<string>;
-
-      assert.partialDeepStrictEqual(actual, expected);
-    });
-  });
-
-  describe("Soft results", () => {
-    it("Creates a success result", () => {
-      const succ = 1;
-      const fail = null;
-
-      const expected = { s: 1 };
-      const actual = res(succ, fail) satisfies Success<number>;
-
-      assert.partialDeepStrictEqual(actual, expected);
-    });
-
-    it("Creates a failure result", () => {
-      const succ = null;
-      const fail = "1";
-
-      const expected = { f: "1" };
-      const actual = res(succ, fail) satisfies Failure<string>;
-
-      assert.partialDeepStrictEqual(actual, expected);
-    });
-
-    it("Creates an unknown result", () => {
-      const succ = 1 as number | null;
-      const fail = null as string | null;
-
-      const expected = { s: 1 };
-      const actual = res(succ, fail);
-
-      // @ts-expect-error Cannot determine success or failure
-      const _isSucc = actual satisfies Success<number>;
-      // @ts-expect-error Cannot determine success or failure
-      const _isFail = actual satisfies Failure<string>;
 
       assert.partialDeepStrictEqual(actual, expected);
     });

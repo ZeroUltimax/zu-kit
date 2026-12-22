@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- `res` factory, ambiguous and not needed since internal format change.
 - `failChecked` factory, no longer needed since `fail` accepts any value.
 
 [unreleased]: https://github.com/ZeroUltimax/zu-kit/compare/v0.0.0...HEAD

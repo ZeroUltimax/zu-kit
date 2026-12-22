@@ -29,7 +29,7 @@ Many API functions are overloaded to work with both `Success` and `Failure` dire
 ```typescript
 const success42 = succ(42); // Success(42)
 const failureA = fail("Error A"); // Failure("Error A")
-const result99 = res<number, string>(99, null);
+const result99 = succ(99) as Result<number, string>;
 
 function double(n) {
   return n * 2;
@@ -62,7 +62,7 @@ While you could manually create `Success` and `Failure` objects, it’s best to 
 
 ## Creating Results
 
-You can create a `Result` using one of several factory functions, depending on whether you want to represent a success, a failure, or a generic outcome.
+You can create a `Result` using a factory function, depending on whether you want to represent a success or a failure.
 
 ### Creating a Success Result
 
@@ -83,13 +83,6 @@ function dislike(a: number): Failure<string> {
   return fail(`I don't like the number ${a}`);
 }
 ```
-
-### Creating a Result from Values
-
-Sometimes, you may not know in advance whether you have a success or a failure. In these cases, use the `res(s: S | null, f: F | null)` function to create a `Result<S | null, F>` from either a success value `s` or a failure value `f`.
-
-- If both `s` and `f` are non-nullable, the failure value `f` takes precedence.
-- If both `s` and `f` are nullable, the result is a `Success<null|undefined>`. If you do not want `null|undefined` in your success type, manually check the result and use the explicit `succ` or `fail` factory functions instead.
 
 ## Checking Result Types
 

@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { type Failure, fail, isFail, isSucc, res, type Success, succ } from "zu-res";
+import { type Failure, fail, isFail, isSucc, type Result, type Success, succ } from "zu-res";
+
+const res = <S, F>(s: S, f: F | null): Result<S, F> => (f != null ? fail(f) : succ(s));
 
 describe("Result guard", () => {
   describe("Success Guard", () => {
@@ -21,13 +23,13 @@ describe("Result guard", () => {
       const r = res<number, string>(1, null);
       const actual = isSucc(r);
       assert(actual);
-      r satisfies Success<number | null>;
+      r satisfies Success<number>;
       // @ts-expect-error We expect success
       r satisfies Failure<string>;
     });
 
     it("Failure Result is not a success", () => {
-      const r = res<number, string>(null, "1");
+      const r = res<number, string>(1, "1");
       const actual = isSucc(r);
       assert(!actual);
       // @ts-expect-error We expect failure
@@ -53,13 +55,13 @@ describe("Result guard", () => {
       const r = res<number, string>(1, null);
       const actual = isFail(r);
       assert(!actual);
-      r satisfies Success<number | null>;
+      r satisfies Success<number>;
       // @ts-expect-error We expect success
       r satisfies Failure<string>;
     });
 
     it("Failure Result is a failrue", () => {
-      const r = res<number, string>(null, "1");
+      const r = res<number, string>(1, "1");
       const actual = isFail(r);
       assert(actual);
       // @ts-expect-error We expect failure

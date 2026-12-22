@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { fail, get, getChecked, getElse, getFail, getFailChecked, getOr, res, succ } from "zu-res";
+import { fail, get, getChecked, getElse, getFail, getFailChecked, getOr, type Result, succ } from "zu-res";
+
+const res = <S, F>(s: S, f: F | null): Result<S, F> => (f != null ? fail(f) : succ(s));
 
 describe("Result getters", () => {
   describe("Hard getters", () => {
@@ -30,13 +32,13 @@ describe("Result getters", () => {
     });
 
     it("Throws when getting success of a failure", () => {
-      const r = res<number, string>(null, "1");
+      const r = res<number, string>(1, "1");
       assert.throws(() => getChecked(r));
     });
 
     it("Gets the result failure", () => {
       const expected = "1";
-      const r = res<number, string>(null, expected);
+      const r = res<number, string>(1, expected);
       const actual = getFailChecked(r);
 
       assert.equal(actual, expected);

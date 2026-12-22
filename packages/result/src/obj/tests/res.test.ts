@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { all, Fail, fail, fromResult, type IRes, res, resultify, resulting, Succ, succ } from "zu-res/obj";
+import { all, Fail, fail, fromResult, type IRes, type Result, resultify, resulting, Succ, succ } from "zu-res/obj";
+
+const res = <S, F>(s: S, f: F | null): Result<S, F> => (f != null ? fail(f) : succ(s));
 
 describe("Obj Utilities", () => {
   describe("Factory", () => {
@@ -15,43 +17,6 @@ describe("Obj Utilities", () => {
       it("Creates a failure", () => {
         const expected = new Fail("1");
         const actual = fail("1") satisfies Fail<"1">;
-
-        assert.deepStrictEqual(actual, expected);
-      });
-    });
-
-    describe("Soft results", () => {
-      it("Creates a success result", () => {
-        const succ = 1;
-        const fail = null;
-
-        const expected = new Succ(1);
-        const actual = res(succ, fail) satisfies Succ<1>;
-
-        assert.deepStrictEqual(actual, expected);
-      });
-
-      it("Creates a failure result", () => {
-        const succ = null;
-        const fail = "1";
-
-        const expected = new Fail("1");
-        const actual = res(succ, fail) satisfies Fail<"1">;
-
-        assert.deepStrictEqual(actual, expected);
-      });
-
-      it("Creates an unknown result", () => {
-        const succ = 1 as number | null;
-        const fail = null as string | null;
-
-        const expected = new Succ(1);
-        const actual = res(succ, fail);
-
-        // @ts-expect-error Cannot determine success or failure
-        const _isSucc = actual satisfies Succ<number | null>;
-        // @ts-expect-error Cannot determine success or failure
-        const _isFail = actual satisfies Fail<string>;
 
         assert.deepStrictEqual(actual, expected);
       });
