@@ -1,6 +1,6 @@
 {
   "name": "zu-res",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Result wrapper primitives by ZeroUltimax",
   "author": {
     "name": "Antoine Robertson",
