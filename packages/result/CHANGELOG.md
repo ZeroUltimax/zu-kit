@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- License is now MIT, previously unlicensed.
 - Changed internal format to `"s" in r` instead of nullable `fail`.
     - Failures can now hold `null` or `undefined`.
     - `fail("a")` infers a wider `Failure<string>` instead of `Failure<"a">`.
